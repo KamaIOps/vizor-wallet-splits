@@ -1116,79 +1116,14 @@ Future<SendBroadcastOutcome> _runSendBroadcast({
       broadcastMessageForFallback = result.message;
     }
 
-    final canReadProviders = !secretGuard.enabled || ref.context.mounted;
-    if (canReadProviders &&
-        ledger == null &&
-        !broadcastComplete &&
-        !broadcastExpired &&
-        broadcastMessageForFallback != null) {
-      final switched = await ref
-          .read(rpcEndpointFailoverProvider.notifier)
-          .switchToFallbackFor(
-            broadcastMessageForFallback,
-            endpoint: endpoint,
-            operation: isHardware
-                ? 'hardware send broadcast' // l10n-ignore: log label
-                : 'send broadcast', // l10n-ignore: log label
-          );
-      if (switched) {
-        unawaited(ref.read(syncProvider.notifier).restartSync());
-      }
-    }
-
-    if (canReadProviders) {
-      if (broadcastComplete &&
-          !ref.read(appSecurityProvider).requiresUnlock &&
-          (ref
-                  .read(accountProvider)
-                  .value
-                  ?.accounts
-                  .any((account) => account.uuid == args.proposalAccountUuid) ??
-              false)) {
-        ref
-            .read(pendingActivityEvidenceProvider.notifier)
-            .observe(
-              accountUuid: args.proposalAccountUuid,
-              txids: txids.split(','),
-            );
-        // Only mobile shows Recents; donations and payment requests (often
-        // one-time invoice addresses) are not suggested. Awaited so a reset
-        // cannot outrun the write.
-        if (kAppFormFactor == AppFormFactor.mobile &&
-            args.flowKind == SendFlowKind.send &&
-            !args.isPaymentRequest) {
-          final store = ref.read(sendRecentRecipientStoreProvider);
-          final revision = ref.read(
-            sendRecentRecipientsRevisionProvider.notifier,
-          );
-          try {
-            await store.record(
-              accountUuid: args.proposalAccountUuid,
-              recipient: SendRecentRecipient(
-                address: args.address,
-                isShielded: args.isShielded,
-              ),
-            );
-            revision.bump();
-          } catch (e) {
-            log(
-              'SendBroadcast: recording the recipient failed (non-critical): $e',
-            );
-          }
-        }
-      }
-      try {
-        await ref.read(syncProvider.notifier).refreshAfterSend();
-      } catch (e) {
-        log('SendBroadcast: refreshAfterSend failed (non-critical): $e');
-      }
-    }
-
-    if (!secretGuard.enabled && await abortRequested()) return aborted();
+    // The wallet has stored a transaction and may have broadcast it, so this
+    // outcome is final. The steps below only tidy up after it: an error or an
+    // abort from them must not report the send as failed or cancelled, or the
+    // caller would offer to send the same payment again.
     final expiredHold = networkUpgradeHoldKind(
       broadcastMessageForFallback ?? '',
     );
-    return SendBroadcastOutcome(
+    final outcome = SendBroadcastOutcome(
       phase: broadcastExpired
           ? SendBroadcastPhase.failed
           : broadcastComplete
@@ -1202,6 +1137,78 @@ Future<SendBroadcastOutcome> _runSendBroadcast({
           : null,
       errorHold: broadcastExpired ? expiredHold : null,
     );
+
+    try {
+      final canReadProviders = !secretGuard.enabled || ref.context.mounted;
+      if (canReadProviders &&
+          ledger == null &&
+          !broadcastComplete &&
+          !broadcastExpired &&
+          broadcastMessageForFallback != null) {
+        final switched = await ref
+            .read(rpcEndpointFailoverProvider.notifier)
+            .switchToFallbackFor(
+              broadcastMessageForFallback,
+              endpoint: endpoint,
+              operation: isHardware
+                  ? 'hardware send broadcast' // l10n-ignore: log label
+                  : 'send broadcast', // l10n-ignore: log label
+            );
+        if (switched) {
+          unawaited(ref.read(syncProvider.notifier).restartSync());
+        }
+      }
+
+      if (canReadProviders) {
+        if (broadcastComplete &&
+            !ref.read(appSecurityProvider).requiresUnlock &&
+            (ref
+                    .read(accountProvider)
+                    .value
+                    ?.accounts
+                    .any(
+                      (account) => account.uuid == args.proposalAccountUuid,
+                    ) ??
+                false)) {
+          ref
+              .read(pendingActivityEvidenceProvider.notifier)
+              .observe(
+                accountUuid: args.proposalAccountUuid,
+                txids: txids.split(','),
+              );
+          // Only mobile shows Recents; donations and payment requests (often
+          // one-time invoice addresses) are not suggested. Awaited so a reset
+          // cannot outrun the write.
+          if (kAppFormFactor == AppFormFactor.mobile &&
+              args.flowKind == SendFlowKind.send &&
+              !args.isPaymentRequest) {
+            final store = ref.read(sendRecentRecipientStoreProvider);
+            final revision = ref.read(
+              sendRecentRecipientsRevisionProvider.notifier,
+            );
+            try {
+              await store.record(
+                accountUuid: args.proposalAccountUuid,
+                recipient: SendRecentRecipient(
+                  address: args.address,
+                  isShielded: args.isShielded,
+                ),
+              );
+              revision.bump();
+            } catch (e) {
+              log(
+                'SendBroadcast: recording the recipient failed (non-critical): $e',
+              );
+            }
+          }
+        }
+        await ref.read(syncProvider.notifier).refreshAfterSend();
+      }
+    } catch (e) {
+      log('SendBroadcast: post-send refresh failed (non-critical): $e');
+    }
+
+    return outcome;
   } catch (e) {
     log('SendBroadcast: ERROR: $e');
     // Only Rust can confirm, with its retry code, that a failed native call
