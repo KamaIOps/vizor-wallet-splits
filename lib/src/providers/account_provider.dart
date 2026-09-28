@@ -2283,6 +2283,11 @@ class AccountNotifier extends AsyncNotifier<AccountState> {
         ); // l10n-ignore: log label or persisted default name
       }
       try {
+        await deleteSplitsDirectory();
+      } catch (e, st) {
+        recordError('splits bill cleanup', e, st);
+      }
+      try {
         ref.read(votingHomeCacheProvider.notifier).clearForReset();
         await clearVotingCachesForReset();
       } catch (e, st) {
