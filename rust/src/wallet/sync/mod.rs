@@ -102,7 +102,8 @@ pub(crate) use send::{
     shield_transparent_balance,
 };
 pub(crate) use send::{
-    estimate_fee_with_swap_refund, propose_send, propose_send_multi, propose_send_with_swap_refund,
+    estimate_fee_with_swap_refund, payment_uri_outputs, propose_send, propose_send_multi,
+    propose_send_with_swap_refund,
 };
 pub(crate) use send::{
     estimate_send_max_for_purpose, propose_payment_link_batch, propose_send_for_purpose,
