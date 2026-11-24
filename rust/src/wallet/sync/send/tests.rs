@@ -5545,6 +5545,7 @@ fn a_broadcast_that_returns_is_passed_through() {
                 broadcasted_count: 1,
                 total_count: 1,
                 message: None,
+                notices: Vec::new(),
             }
         },
         &txids,

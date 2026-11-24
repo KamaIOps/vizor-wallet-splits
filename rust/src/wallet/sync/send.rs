@@ -1056,6 +1056,7 @@ pub(crate) fn propose_send_multi(
         SendRequest::PaymentUri(payment_uri),
         SendPurpose::Ordinary,
     )
+    .map_err(String::from)
 }
 
 pub(crate) fn propose_payment_link_batch(
@@ -1259,7 +1260,7 @@ impl SendRequest<'_> {
         match self {
             Self::SwapFunding { .. } => SpendPolicy::shielded_pools(vec![ShieldedPool::Ironwood])
                 .with_note_selection(NoteSelection::PreferConsolidation),
-            Self::Single { .. } | Self::PaymentLinkBatch(_) => {
+            Self::Single { .. } | Self::PaymentLinkBatch(_) | Self::PaymentUri(_) => {
                 ordinary_send_spend_policy(orchard_reserved_for_migration)
             }
         }
@@ -7259,6 +7260,7 @@ where
                 message: Some(format!(
                     "The transaction was created, but its broadcast stopped unexpectedly ({reason})"
                 )),
+                notices: Vec::new(),
             }
         }
     }
