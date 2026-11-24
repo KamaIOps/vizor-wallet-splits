@@ -7,6 +7,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zcash_wallet/src/features/splits/ui/splits_ui.dart';
+import 'package:zcash_wallet/src/core/l10n/app_language.dart';
 
 import 'support/fake_wallet.dart';
 
@@ -25,7 +26,12 @@ void main() {
     await c.load();
     final id = (await c.createBill(name: 'Dinner', currency: 'USD'))!;
 
-    await t.pumpWidget(MaterialApp(home: SplitsNavigator(controller: c)));
+    await t.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
+        home: SplitsNavigator(controller: c),
+      ),
+    );
     await t.pumpAndSettle();
     await t.tap(find.text('Dinner'));
     await t.pumpAndSettle();

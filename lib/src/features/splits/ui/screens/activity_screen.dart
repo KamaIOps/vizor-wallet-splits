@@ -30,6 +30,7 @@ import '../view/naming.dart';
 import 'arrivals_screen.dart'
     show disputedConcern, paymentConcerns, unboundConcern, underpricedConcerns;
 import 'splits_scope.dart';
+import '../../../../core/l10n/l10n.dart';
 
 class ActivityScreen extends StatefulWidget {
   const ActivityScreen({super.key, required this.billId});
@@ -169,7 +170,7 @@ class _ActivityScreenState extends State<ActivityScreen> with SplitsActions {
           WalletThemed(
             child: Builder(
               builder: (context) => _History(
-                sections: buildActivityFeedSections([
+                sections: buildActivityFeedSections(context.l10n, [
                   for (final event in view.activity)
                     _EventTile(
                       event: event,
@@ -828,7 +829,7 @@ class _EventTile {
             ? outgoingAmountColor(colors)
             : null,
         statusText: '',
-        timestampText: formatActivityTimestamp(at),
+        timestampText: formatActivityTimestamp(context.l10n, at),
       ),
     );
   }

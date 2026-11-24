@@ -27,6 +27,7 @@ class _TorRoute implements TorHttpBridge {
     required Map<String, String> headers,
     required Duration? timeout,
     Future<void>? cancelSignal,
+    int? maxBodyBytes,
   }) {
     calls.add('GET ${uri.path}');
     return _answer(200, '{"blobs":[]}');
@@ -39,6 +40,7 @@ class _TorRoute implements TorHttpBridge {
     required List<int> bodyBytes,
     required Duration? timeout,
     Future<void>? cancelSignal,
+    int? maxBodyBytes,
   }) {
     final push = jsonDecode(utf8.decode(bodyBytes)) as Map<String, dynamic>;
     final blobs = (push['blobs'] as List).cast<String>();

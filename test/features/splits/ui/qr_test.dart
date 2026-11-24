@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:splitz_core/splitz_core.dart' as splitz;
 import 'package:zcash_wallet/src/features/splits/ui/splits_ui.dart';
+import 'package:zcash_wallet/src/core/l10n/app_language.dart';
 
 import 'support/fake_wallet.dart';
 
@@ -26,7 +27,10 @@ SplitsController controllerFor(FakeWallet wallet) => SplitsController(
 
 Widget app(SplitsController c, Widget home) => SplitsScope(
   controller: c,
-  child: MaterialApp(home: home),
+  child: MaterialApp(
+    localizationsDelegates: appLocalizationsDelegates,
+    home: home,
+  ),
 );
 
 void main() {
@@ -39,6 +43,7 @@ void main() {
 
     await t.pumpWidget(
       MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
         home: Center(
           child: QrImageView(
             data: atTheCap,
@@ -65,6 +70,7 @@ void main() {
     // check would be passing for a reason unrelated to the cap.
     await t.pumpWidget(
       MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
         home: Center(
           child: QrImageView(
             data: 'A' * (2331 + 1),
@@ -154,7 +160,10 @@ void _scannerTests() {
     await t.pumpWidget(
       SplitsScope(
         controller: c,
-        child: const MaterialApp(home: ScanBillScreen()),
+        child: const MaterialApp(
+          localizationsDelegates: appLocalizationsDelegates,
+          home: ScanBillScreen(),
+        ),
       ),
     );
     await t.pumpAndSettle();
@@ -181,7 +190,10 @@ void _scannerTests() {
           opened++;
           return payload;
         },
-        child: const MaterialApp(home: ScanBillScreen()),
+        child: const MaterialApp(
+          localizationsDelegates: appLocalizationsDelegates,
+          home: ScanBillScreen(),
+        ),
       ),
     );
     await t.pumpAndSettle();
@@ -207,7 +219,10 @@ void _scannerTests() {
       SplitsScope(
         controller: c,
         scan: (_) async => null,
-        child: const MaterialApp(home: ScanBillScreen()),
+        child: const MaterialApp(
+          localizationsDelegates: appLocalizationsDelegates,
+          home: ScanBillScreen(),
+        ),
       ),
     );
     await t.pumpAndSettle();

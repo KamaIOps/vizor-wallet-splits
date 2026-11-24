@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:splitz_core/host.dart' as entries;
 import 'package:splitz_core/splitz_core.dart' show Expense;
 import 'package:zcash_wallet/src/features/splits/ui/splits_ui.dart';
+import 'package:zcash_wallet/src/core/l10n/app_language.dart';
 
 import 'support/fake_wallet.dart';
 
@@ -24,7 +25,10 @@ SplitsController controllerFor(FakeWallet wallet) => SplitsController(
 
 Widget app(SplitsController c, Widget home) => SplitsScope(
   controller: c,
-  child: MaterialApp(home: home),
+  child: MaterialApp(
+    localizationsDelegates: appLocalizationsDelegates,
+    home: home,
+  ),
 );
 
 /// A bill with two people on it, ready for an expense.

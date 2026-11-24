@@ -14,6 +14,7 @@ import 'package:zcash_wallet/src/core/theme/app_theme.dart';
 import 'package:zcash_wallet/src/core/theme/legacy_material_theme.dart';
 import 'package:zcash_wallet/src/features/splits/splits_theme.dart';
 import 'package:zcash_wallet/src/features/splits/ui/splits_ui.dart';
+import 'package:zcash_wallet/src/core/l10n/app_language.dart';
 
 import 'ui/support/fake_wallet.dart';
 
@@ -32,6 +33,7 @@ Widget _themed(
 }) => SplitsScope(
   controller: c,
   child: MaterialApp(
+    localizationsDelegates: appLocalizationsDelegates,
     theme: buildLegacyLightTheme(),
     darkTheme: buildLegacyDarkTheme(),
     themeMode: dark ? ThemeMode.dark : ThemeMode.light,

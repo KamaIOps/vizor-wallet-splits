@@ -11,6 +11,7 @@ import 'package:zcash_wallet/src/core/widgets/full_address_viewer.dart';
 import 'package:zcash_wallet/src/core/widgets/mobile/mobile_address_verify_sheet.dart';
 import 'package:zcash_wallet/src/core/widgets/review_list_row.dart';
 import 'package:zcash_wallet/src/features/splits/ui/splits_ui.dart';
+import 'package:zcash_wallet/src/core/l10n/app_language.dart';
 
 import 'settle_send_test.dart' show app, owingBen;
 import 'support/fake_wallet.dart';
@@ -137,6 +138,7 @@ void main() {
       SplitsScope(
         controller: c,
         child: MaterialApp(
+          localizationsDelegates: appLocalizationsDelegates,
           builder: (context, child) =>
               AppTheme(data: AppThemeData.light, child: child!),
           home: SettleScreen(billId: id),

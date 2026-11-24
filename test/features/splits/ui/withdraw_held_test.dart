@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:splitz_core/host.dart' as entries;
 import 'package:splitz_core/splitz_core.dart' as protocol;
 import 'package:zcash_wallet/src/features/splits/ui/splits_ui.dart';
+import 'package:zcash_wallet/src/core/l10n/app_language.dart';
 
 import 'support/fake_wallet.dart';
 import 'support/closing.dart';
@@ -80,7 +81,10 @@ void main() {
     await t.pumpWidget(
       SplitsScope(
         controller: c,
-        child: MaterialApp(home: SettleScreen(billId: id)),
+        child: MaterialApp(
+          localizationsDelegates: appLocalizationsDelegates,
+          home: SettleScreen(billId: id),
+        ),
       ),
     );
     await t.pumpAndSettle();
@@ -173,7 +177,10 @@ void main() {
     await t.pumpWidget(
       SplitsScope(
         controller: c,
-        child: MaterialApp(home: SettleScreen(billId: id)),
+        child: MaterialApp(
+          localizationsDelegates: appLocalizationsDelegates,
+          home: SettleScreen(billId: id),
+        ),
       ),
     );
     await t.runAsync(() => Future<void>.delayed(Duration.zero));

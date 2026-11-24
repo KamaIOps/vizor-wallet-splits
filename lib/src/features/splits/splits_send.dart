@@ -1,11 +1,12 @@
 /// Settling a bill: one payment request, one transaction.
 library;
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:splitz_core/host.dart' as splitz;
 import 'package:splitz_host/splitz_host.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/storage/wallet_paths.dart';
 import 'splits_request_summary.dart';
 import 'ui/state/splits_controller.dart' show SendPreview;
@@ -270,7 +271,22 @@ Future<SendBroadcastOutcome> _broadcast({
 
   return runSendBroadcast(
     ref: ref,
+    l10n: _sendStrings(ref),
     args: args,
     confirmSaplingParamsDownload: () async => true,
   );
+}
+
+/// The strings the broadcast reports in: the screen's own locale while it is
+/// mounted, English once it is not.
+AppLocalizations _sendStrings(WidgetRef ref) {
+  final context = ref.context;
+  if (context.mounted) {
+    final strings = Localizations.of<AppLocalizations>(
+      context,
+      AppLocalizations,
+    );
+    if (strings != null) return strings;
+  }
+  return lookupAppLocalizations(const Locale('en'));
 }

@@ -14,6 +14,7 @@ import '../view/chrome.dart';
 import 'splits_scope.dart';
 import 'text_entry_screen.dart' show zcashAddressIn;
 import 'usdc_chains.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// What a person is told under a transparent Zcash address they are about to
 /// declare for somebody (§9.1): it is a fallback after any shielded one, and
@@ -135,7 +136,7 @@ class _PayoutForScreenState extends State<PayoutForScreen> with SplitsActions {
         : address.isEmpty
         ? 'Nobody can be paid without an address.'
         : _way == _Way.usdc
-        ? usdcAddressIssue(chain!, address)
+        ? usdcAddressIssue(context.l10n, chain!, address)
         : null;
     if (missing != null) {
       setState(() => _unsaved = missing);

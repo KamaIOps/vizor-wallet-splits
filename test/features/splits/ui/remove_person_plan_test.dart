@@ -10,6 +10,7 @@ import 'package:splitz_core/host.dart' as entries;
 import 'package:splitz_core/splitz_core.dart' as protocol;
 import 'package:zcash_wallet/src/features/splits/ui/splits_ui.dart';
 import 'package:zcash_wallet/src/features/splits/ui/view/removal_words.dart';
+import 'package:zcash_wallet/src/core/l10n/app_language.dart';
 
 import 'support/fake_wallet.dart';
 
@@ -44,6 +45,7 @@ Widget _host(SplitsController c, String id, protocol.Participant who) =>
     SplitsScope(
       controller: c,
       child: MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
         home: Builder(
           builder: (context) => TextButton(
             onPressed: () =>
@@ -162,7 +164,10 @@ void main() {
       await t.pumpWidget(
         SplitsScope(
           controller: c,
-          child: MaterialApp(home: PeopleScreen(billId: id)),
+          child: MaterialApp(
+            localizationsDelegates: appLocalizationsDelegates,
+            home: PeopleScreen(billId: id),
+          ),
         ),
       );
       await t.pumpAndSettle();

@@ -10,6 +10,7 @@ import 'package:zcash_wallet/src/core/theme/app_theme.dart';
 import 'package:zcash_wallet/src/core/theme/legacy_material_theme.dart';
 import 'package:zcash_wallet/src/features/splits/splits_theme.dart';
 import 'package:zcash_wallet/src/features/splits/ui/splits_ui.dart';
+import 'package:zcash_wallet/src/core/l10n/app_language.dart';
 
 import '../../../../figma_compare/figma_compare_font_loader.dart';
 import 'fake_wallet.dart';
@@ -43,6 +44,7 @@ Widget host(SplitsController c, Widget home, {bool dark = false, Key? key}) =>
       key: key,
       controller: c,
       child: MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
         debugShowCheckedModeBanner: false,
         theme: buildLegacyLightTheme(),
         darkTheme: buildLegacyDarkTheme(),

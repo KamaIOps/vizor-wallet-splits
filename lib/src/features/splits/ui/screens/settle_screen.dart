@@ -41,6 +41,7 @@ import '../../../../core/widgets/review_buttons_stack.dart';
 import '../../../../core/widgets/review_list_row.dart';
 import '../../../../core/widgets/review_wrap_card.dart';
 import '../../../send/widgets/send_review_layout.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// What this device owes, what the request will carry, and what it will not.
 ///
@@ -661,7 +662,10 @@ class _SettleScreenState extends State<SettleScreen> with SplitsActions {
                       view.bill.confirmedPayments.contains(p.id)
                           ? 'confirmed'
                           : 'waiting',
-                      formatActivityTimestamp(DateTime.tryParse(p.at)),
+                      formatActivityTimestamp(
+                        context.l10n,
+                        DateTime.tryParse(p.at),
+                      ),
                     ].join(' · '),
                   ),
                   trailing: formatAmount(p.amount, p.currency),
@@ -2031,7 +2035,10 @@ Future<void> showSettledPayment(
               ),
               fact(
                 'Recorded',
-                formatActivityTimestamp(DateTime.tryParse(payment.at)),
+                formatActivityTimestamp(
+                  context.l10n,
+                  DateTime.tryParse(payment.at),
+                ),
               ),
               if (reference != null) ...[
                 const SizedBox(height: 8),

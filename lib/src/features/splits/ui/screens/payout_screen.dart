@@ -18,6 +18,7 @@ import 'package:splitz_host/splitz_host.dart' show rankedPayouts;
 import '../view/chrome.dart';
 import 'splits_scope.dart';
 import 'usdc_chains.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// The three ways a person can ask to be paid.
 enum PayoutChoice {
@@ -358,7 +359,7 @@ class _PayoutScreenState extends State<PayoutScreen> with SplitsActions {
                   validator: (v) => (v == null || v.trim().isEmpty)
                       ? 'Nobody can be paid without an address'
                       : !_typed && _pickedChain != null
-                      ? usdcAddressIssue(_pickedChain!, v)
+                      ? usdcAddressIssue(context.l10n, _pickedChain!, v)
                       : null,
                 ),
               ],

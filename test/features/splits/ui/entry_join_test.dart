@@ -11,6 +11,7 @@ import 'package:splitz_core/host.dart' as entries;
 import 'package:splitz_core/splitz_core.dart' as protocol;
 import 'package:zcash_wallet/src/features/splits/splits_invite_link.dart';
 import 'package:zcash_wallet/src/features/splits/ui/splits_ui.dart';
+import 'package:zcash_wallet/src/core/l10n/app_language.dart';
 
 import 'support/closing.dart';
 import 'support/fake_wallet.dart';
@@ -33,7 +34,11 @@ SplitsController ctl(
 Widget app(SplitsController c, Widget home, {ScanACode? scan}) => SplitsScope(
   controller: c,
   scan: scan,
-  child: MaterialApp(key: UniqueKey(), home: home),
+  child: MaterialApp(
+    localizationsDelegates: appLocalizationsDelegates,
+    key: UniqueKey(),
+    home: home,
+  ),
 );
 
 List<String> texts(WidgetTester t) => [
@@ -396,6 +401,7 @@ void main() {
               SplitsScope(
                 controller: c,
                 child: MaterialApp(
+                  localizationsDelegates: appLocalizationsDelegates,
                   builder: (ctx, child) => MediaQuery(
                     data: MediaQuery.of(
                       ctx,
@@ -418,6 +424,7 @@ void main() {
     testWidgets('control: the probe sees a figure forced to break', (t) async {
       await t.pumpWidget(
         const MaterialApp(
+          localizationsDelegates: appLocalizationsDelegates,
           home: Center(
             child: SizedBox(width: 40, child: Text('owes 12345678.90 EUR')),
           ),
@@ -907,6 +914,7 @@ void main() {
       final nav = GlobalKey<SplitsNavigatorState>();
       await t.pumpWidget(
         MaterialApp(
+          localizationsDelegates: appLocalizationsDelegates,
           home: SplitsNavigator(key: nav, controller: c),
         ),
       );

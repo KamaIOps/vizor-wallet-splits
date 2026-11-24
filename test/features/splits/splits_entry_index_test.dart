@@ -17,6 +17,7 @@ import 'package:zcash_wallet/src/providers/account_provider.dart';
 import 'package:zcash_wallet/src/providers/rpc_endpoint_failover_provider.dart';
 import 'package:zcash_wallet/src/rust/api/wallet.dart' as rw;
 import 'package:zcash_wallet/src/rust/frb_generated.dart';
+import 'package:zcash_wallet/src/core/l10n/app_language.dart';
 
 const _mnemonic =
     'abandon abandon abandon abandon abandon abandon abandon abandon '
@@ -43,11 +44,26 @@ AppBootstrapState _bootstrap(AccountState accounts) => AppBootstrapState(
 ProviderContainer _container(AccountState initial) => ProviderContainer(
   overrides: [
     appBootstrapProvider.overrideWithValue(_bootstrap(initial)),
-    rpcEndpointFailoverLatestBlockHeightGetterProvider.overrideWithValue(
-      (_, _) async => BigInt.from(3000000),
-    ),
+    rpcEndpointFailoverProvider.overrideWith(_Endpoints.new),
   ],
 );
+
+/// Endpoints that answer a chain height without reaching a server, for the
+/// birthday an account is created at.
+class _Endpoints extends RpcEndpointFailoverNotifier {
+  @override
+  RpcEndpointFailoverState build() => RpcEndpointFailoverState(
+    primary: defaultRpcEndpointConfig('main'),
+    current: defaultRpcEndpointConfig('main'),
+    fallbackCandidates: const [],
+  );
+
+  @override
+  Future<BigInt> getCreationBirthdayHeight() async => BigInt.from(3000000);
+
+  @override
+  Future<BigInt> getLatestBlockHeight() async => BigInt.from(3000000);
+}
 
 Future<void> _pumpUntil(WidgetTester t, bool Function() done) async {
   for (var i = 0; i < 40 && !done(); i++) {
@@ -62,7 +78,10 @@ Future<String?> _shown(WidgetTester t, ProviderContainer c) async {
   await t.pumpWidget(
     UncontrolledProviderScope(
       container: c,
-      child: const MaterialApp(home: SplitsEntryScreen()),
+      child: const MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
+        home: SplitsEntryScreen(),
+      ),
     ),
   );
   String? found() {
@@ -102,7 +121,6 @@ void main() {
   rw.AccountInfo row(String uuid, int? index) => rw.AccountInfo(
     uuid: uuid,
     name: uuid,
-    unifiedAddress: 'u1$uuid',
     birthdayHeight: 2000000,
     zip32AccountIndex: index,
     isSeedAnchor: false,

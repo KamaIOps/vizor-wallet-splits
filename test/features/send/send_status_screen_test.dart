@@ -919,6 +919,7 @@ void main() {
       return tester.runAsync(
         () => runSendBroadcast(
           ref: widgetRef,
+          l10n: testL10n,
           args: _reviewArgs(),
           confirmSaplingParamsDownload: () async => true,
           shouldAbort: shouldAbort,

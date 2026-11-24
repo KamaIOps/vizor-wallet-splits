@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:splitz_core/host.dart' as entries;
 import 'package:zcash_wallet/src/features/splits/ui/splits_ui.dart';
+import 'package:zcash_wallet/src/core/l10n/app_language.dart';
 
 import 'support/closing.dart';
 import 'support/fake_wallet.dart';
@@ -20,7 +21,11 @@ SplitsController ctl(FakeWallet w, {int seed = 3}) => SplitsController(
 
 Widget app(SplitsController c, Widget home) => SplitsScope(
   controller: c,
-  child: MaterialApp(key: UniqueKey(), home: home),
+  child: MaterialApp(
+    localizationsDelegates: appLocalizationsDelegates,
+    key: UniqueKey(),
+    home: home,
+  ),
 );
 
 const victimAddr =

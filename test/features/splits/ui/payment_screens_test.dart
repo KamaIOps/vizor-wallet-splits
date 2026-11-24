@@ -12,6 +12,7 @@ import 'package:splitz_core/host.dart' as entries;
 import 'package:splitz_core/splitz_core.dart' show Payout, Participant;
 import 'package:zcash_wallet/src/features/splits/ui/screens/arrivals_screen.dart';
 import 'package:zcash_wallet/src/features/splits/ui/splits_ui.dart';
+import 'package:zcash_wallet/src/core/l10n/app_language.dart';
 
 import 'support/fake_wallet.dart';
 import 'support/closing.dart';
@@ -89,7 +90,10 @@ SplitsController controllerFor(
 
 Widget app(SplitsController c, Widget home) => SplitsScope(
   controller: c,
-  child: MaterialApp(home: home),
+  child: MaterialApp(
+    localizationsDelegates: appLocalizationsDelegates,
+    home: home,
+  ),
 );
 
 /// This device owes ben 10.00 USD at 1000.00 USD a ZEC; ben, added by name
@@ -611,7 +615,10 @@ void main() {
       await t.pumpWidget(
         SplitsScope(
           controller: c,
-          child: const MaterialApp(home: ArrivalsScreen()),
+          child: const MaterialApp(
+            localizationsDelegates: appLocalizationsDelegates,
+            home: ArrivalsScreen(),
+          ),
         ),
       );
       await t.runAsync(

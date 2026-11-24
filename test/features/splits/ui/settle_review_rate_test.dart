@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zcash_wallet/src/core/widgets/review_list_row.dart';
 import 'package:zcash_wallet/src/features/splits/ui/splits_ui.dart';
+import 'package:zcash_wallet/src/core/l10n/app_language.dart';
 
 import 'support/fake_wallet.dart';
 import 'support/closing.dart';
@@ -152,7 +153,10 @@ Future<Rig> open(WidgetTester t) async {
   await t.pumpWidget(
     SplitsScope(
       controller: ana,
-      child: MaterialApp(home: SettleScreen(billId: id)),
+      child: MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
+        home: SettleScreen(billId: id),
+      ),
     ),
   );
   await t.pumpAndSettle();

@@ -8,6 +8,7 @@ import 'package:splitz_core/host.dart' as entries;
 import 'package:zcash_wallet/src/features/splits/ui/screens/arrivals_screen.dart'
     show disputedConcern;
 import 'package:zcash_wallet/src/features/splits/ui/splits_ui.dart';
+import 'package:zcash_wallet/src/core/l10n/app_language.dart';
 
 import 'support/fake_wallet.dart';
 
@@ -33,7 +34,10 @@ Future<void> _open(WidgetTester t, SplitsController c, String id) async {
   await t.pumpWidget(
     SplitsScope(
       controller: c,
-      child: MaterialApp(home: ActivityScreen(billId: id)),
+      child: MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
+        home: ActivityScreen(billId: id),
+      ),
     ),
   );
   await t.pumpAndSettle();

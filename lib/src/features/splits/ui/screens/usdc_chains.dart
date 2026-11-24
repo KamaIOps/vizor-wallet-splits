@@ -13,6 +13,7 @@ import 'package:zcash_wallet/src/features/swap/domain/swap_asset.dart';
 import '../state/splits_controller.dart';
 import '../view/chrome.dart';
 import 'splits_scope.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// The asset a swap payout is chosen in.
 const String usdc = 'USDC';
@@ -26,11 +27,13 @@ String usdcChainName(String chain) => _asset(chain).chainLabel;
 /// Why [address] cannot receive USDC on [chain], or null when it can or the
 /// chain is one this wallet has no check for. The swap screen's own check,
 /// so an address it would refuse is refused here too.
-String? usdcAddressIssue(String chain, String address) {
+String? usdcAddressIssue(AppLocalizations l10n, String chain, String address) {
   final network = AddressBookNetwork.tryFromChainTicker(
     _asset(chain).chainTicker,
   );
-  return network == null ? null : addressFormatIssue(network, address);
+  return network == null
+      ? null
+      : addressFormatIssue(network, address)?.localizedMessage(l10n);
 }
 
 /// One choice per chain the provider delivers USDC on.

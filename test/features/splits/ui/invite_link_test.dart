@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:splitz_core/splitz_core.dart' as splitz;
 import 'package:zcash_wallet/src/features/splits/ui/splits_ui.dart';
+import 'package:zcash_wallet/src/core/l10n/app_language.dart';
 
 import 'support/fake_wallet.dart';
 
@@ -33,6 +34,7 @@ Future<(String, String)> anasBill(SplitsRelay relay) async {
 }
 
 Widget openedWith(SplitsController c, String code) => MaterialApp(
+  localizationsDelegates: appLocalizationsDelegates,
   home: SplitsNavigator(controller: c, initialCode: code),
 );
 
