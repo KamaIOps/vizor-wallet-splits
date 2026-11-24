@@ -22,6 +22,13 @@ protocol="${SPLITZ_PROTOCOL:-$HOME/Splitz-Protocol}"
 fund="${SPLITS_FUND_ZEC:-1.0}"
 
 . "$here/splits-devices.sh"
+
+# The chain every device syncs: the Ironwood stack (splits-regtest.sh), which
+# also needs its lightwalletd and activation height compiled in.
+. "$here/splits-regtest.sh"
+chain_defines=("${SPLITS_CHAIN_DEFINES[@]}"
+  --dart-define=ZCASH_E2E_LIGHTWALLETD_URL="$SPLITS_LWD_URL")
+lwd_port="$SPLITS_LWD_PORT"
 trap splits_release_devices EXIT
 
 # Labels for the four log files. The role each device actually
@@ -32,7 +39,7 @@ splits_select_devices 4
 declare -a UDIDS=("${SPLITS_DEVICES[@]}")
 
 if ! docker ps --format '{{.Names}}' | grep -q lightwalletd; then
-  echo "the regtest chain is not up: scripts/regtest/up.sh" >&2
+  echo "the regtest chain is not up: scripts/ironwood-regtest/up.sh" >&2
   exit 2
 fi
 
@@ -81,7 +88,7 @@ trap cleanup EXIT
 device() {
   local name="$1" udid="$2"
   shift 2
-  splits_prepare_device "$udid" "${relay##*:}" "$coord_port" 9067
+  splits_prepare_device "$udid" "${relay##*:}" "$coord_port" "$lwd_port"
   # Monitor mode puts the job in a process group of its own, whose id is
   # its pid, so cleanup can kill the VM `flutter test` leaves behind.
   set -m
@@ -94,6 +101,7 @@ device() {
       --dart-define=ZCASH_E2E_NETWORK=regtest \
       --dart-define=SPLITS_COORDINATOR="$coordinator" \
       --dart-define=SPLITS_RELAY_URL="$relay" \
+      ${chain_defines[@]+"${chain_defines[@]}"} \
       "$@") >"$work/$name.log" 2>&1
     echo $? >"$work/$name.status"
   ) &
@@ -171,12 +179,13 @@ if [ -z "$address" ]; then
   exit 1
 fi
 echo "funding $address with $fund"
-"$root/scripts/regtest/fund-wallet.sh" "$address" "$fund"
+splits_fund "$address" "$fund"
+splits_activate
 
 # A regtest chain mines nothing by itself, and the ZEC payee confirms only
 # once its wallet holds the payer's transaction mined. One block every ten
 # seconds until every device is done.
-( while true; do "$root/scripts/regtest/mine.sh" 1 >/dev/null 2>&1; sleep 10; done ) &
+( while true; do splits_mine 1 2>/dev/null; sleep 10; done ) &
 miner=$!
 
 wait "${PIDS[@]}" 2>/dev/null || true

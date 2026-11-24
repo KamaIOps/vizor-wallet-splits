@@ -24,12 +24,13 @@
 # note and send the debt again, and the lane requires that branch. The test
 # switches the proxy back to relaying before that second send.
 #
-# Needs Docker with scripts/regtest/up.sh already run.
+# Needs Docker with scripts/ironwood-regtest/up.sh already run (see
+# splits-regtest.sh).
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="${VIZOR_ROOT:-$(cd "$here/../.." && pwd)}"
-. "$root/scripts/regtest/lib.sh"
+. "$here/splits-regtest.sh"
 APP_BUNDLE_ID="${APP_BUNDLE_ID:-com.keplr.vizor}"
 UDID="${SPLITS_UDID_A:?a simulator udid}"
 delay="${KILL_DELAY:-0}"
@@ -62,11 +63,11 @@ cleanup() {
 }
 trap cleanup EXIT
 
-lwd_define=()
+lwd_define=(--dart-define=ZCASH_E2E_LIGHTWALLETD_URL="$SPLITS_LWD_URL")
 resume_define=()
 if [ "$hold" != 0 ]; then
   echo relay >"$work/proxy.mode"
-  python3 "$here/lwd-hold-proxy.py" "$proxy_port" 9067 "$work/proxy.mode" >"$work/proxy.log" 2>&1 &
+  python3 "$here/lwd-hold-proxy.py" "$proxy_port" "$SPLITS_LWD_PORT" "$work/proxy.mode" >"$work/proxy.log" 2>&1 &
   proxy=$!
   lwd_define=(--dart-define=ZCASH_E2E_LIGHTWALLETD_URL="http://127.0.0.1:$proxy_port")
 fi
@@ -82,7 +83,8 @@ phase() {
       --dart-define=ZCASH_DEFAULT_NETWORK=regtest \
       --dart-define=ZCASH_E2E_NETWORK=regtest \
       --dart-define=SPLITS_PHASE="$name" \
-      --dart-define=SPLITS_PAYEE_ADDRESS="$payee" ${lwd_define[@]+"${lwd_define[@]}"} \
+      --dart-define=SPLITS_PAYEE_ADDRESS="$payee" "${SPLITS_CHAIN_DEFINES[@]}" \
+      ${lwd_define[@]+"${lwd_define[@]}"} \
       ${resume_define[@]+"${resume_define[@]}"}) >"$work/phase-$name.log" 2>&1
     echo $? >"$work/$name.status"
   ) &
@@ -106,7 +108,8 @@ for _ in $(seq 1800); do
   sleep 1
 done
 echo "funding $address"
-"$root/scripts/regtest/fund-wallet.sh" "$address" 1.0 >/dev/null
+splits_fund "$address" 1.0
+splits_activate
 
 for _ in $(seq 900); do
   grep -q KILLPOINT "$work/phase-send.log" && break
@@ -150,14 +153,14 @@ wait "$pid" 2>/dev/null || true
 pid=""
 
 # ── phase two: relaunch the same install ───────────────────────────────
-( while true; do "$root/scripts/regtest/mine.sh" 1 >/dev/null 2>&1; sleep 5; done ) &
+( while true; do splits_mine 1 2>/dev/null; sleep 5; done ) &
 miner=$!
 phase resume
 wait "$pid" 2>/dev/null || true
 pid=""
 kill "$miner" 2>/dev/null || true
 miner=""
-"$root/scripts/regtest/mine.sh" 3 >/dev/null 2>&1 || true
+splits_mine 3 2>/dev/null || true
 code="$(cat "$work/resume.status" 2>/dev/null || echo 1)"
 grep -E "PENDING|second send|claim nothing|BRANCH|history:|DONE|Expected|Actual|Which" "$work/phase-resume.log" | tail -20
 

@@ -140,7 +140,8 @@ void main() {
     }
     logE2e('payer $payerName pays ${payeeNames.join(' and ')}');
     // Printed so a regtest run can be funded without anybody reading a seed:
-    // `scripts/regtest/fund-wallet.sh <address> 1.0` takes it from here.
+    // `scripts/ironwood-regtest/fund-orchard.sh <address> 1.0` takes it from
+    // here, before NU6.3 activates.
     addresses.forEach((name, address) => logE2e('  $name at $address'));
 
     await container

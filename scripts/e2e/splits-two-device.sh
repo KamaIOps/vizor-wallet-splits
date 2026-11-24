@@ -29,6 +29,18 @@ case "$network" in
 esac
 
 . "$here/splits-devices.sh"
+
+# The chain every device syncs: on regtest the Ironwood stack
+# (splits-regtest.sh), which also needs its lightwalletd and activation height
+# compiled in.
+chain_defines=()
+lwd_port=9067
+if [ "$network" = regtest ]; then
+  . "$here/splits-regtest.sh"
+  chain_defines=("${SPLITS_CHAIN_DEFINES[@]}"
+    --dart-define=ZCASH_E2E_LIGHTWALLETD_URL="$SPLITS_LWD_URL")
+  lwd_port="$SPLITS_LWD_PORT"
+fi
 trap splits_release_devices EXIT
 splits_select_devices 2
 UDID_A="${SPLITS_DEVICES[0]}"
@@ -61,8 +73,8 @@ if [ -z "$relay" ]; then
 fi
 echo "relay: $relay"
 
-splits_prepare_device "$UDID_A" "${relay##*:}" "$coord_port" 9067
-splits_prepare_device "$UDID_B" "${relay##*:}" "$coord_port" 9067
+splits_prepare_device "$UDID_A" "${relay##*:}" "$coord_port" "$lwd_port"
+splits_prepare_device "$UDID_B" "${relay##*:}" "$coord_port" "$lwd_port"
 
 work="$(mktemp -d)"
 a_log="$work/a.log"
@@ -100,6 +112,7 @@ device() {
       --dart-define=ZCASH_E2E_NETWORK="$network" \
       --dart-define=SPLITS_COORDINATOR="$coordinator" \
       --dart-define=SPLITS_RELAY_URL="$relay" \
+      ${chain_defines[@]+"${chain_defines[@]}"} \
       "$@") >"$log" 2>&1
     echo $? >"$status"
   ) &

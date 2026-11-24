@@ -117,7 +117,9 @@ The multi-device lanes are scripts in `scripts/e2e/`: `splits-two-device.sh`,
 ## Networks and Sync
 
 The app runs on mainnet. The lanes use `ZCASH_DEFAULT_NETWORK=regtest`, a
-local chain that funds itself. The public testnet is `test`, spelled exactly
+local chain that funds itself: `scripts/ironwood-regtest/up.sh`. The wallet
+builds no Orchard transaction before NU6.3, so a lane funds its wallets before
+that chain activates NU6.3 and sends after (`scripts/e2e/splits-regtest.sh`). The public testnet is `test`, spelled exactly
 so; any other value, `testnet` included, falls back to mainnet.
 
 Bills sync through the relay a build names with
